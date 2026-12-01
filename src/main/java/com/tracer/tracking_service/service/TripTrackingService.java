@@ -109,6 +109,18 @@ public class TripTrackingService {
 
         FerryWay way = wayRepository.findById(trip.getWayId())
                 .orElseThrow(() -> new ResourceNotFoundException("Way not found: " + trip.getWayId()));
+
+        Instant now = payload.getTimestamp() != null ? payload.getTimestamp() : Instant.now();
+        if (!ScheduleWindowEvaluator.isLocationSharingActive(way, now)) {
+            if (callerIdOrNull != null) {
+                throw new ConflictException(
+                        "Location sharing is currently OFF outside pickup/drop-off time windows");
+            }
+            log.debug("Ignoring MQTT location outside pickup/drop-off window for tripId={} way={}",
+                    tripId, way.getCode());
+            return null;
+        }
+
         List<WayPoint> points = pointRepository.findByWayIdOrderBySequenceOrderAsc(way.getId());
 
         double effectiveSpeedKmh = (payload.getSpeedKmh() != null && payload.getSpeedKmh() > 5.0)

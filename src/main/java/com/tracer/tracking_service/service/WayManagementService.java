@@ -213,11 +213,18 @@ public class WayManagementService {
     }
 
     private void applyWayFields(FerryWay way, WayRequest request) {
+        String pickupStart = trimToNull(request.getPickupStartTime());
+        String pickupEnd = trimToNull(request.getPickupEndTime());
+        String dropoffStart = trimToNull(request.getDropoffStartTime());
+        String dropoffEnd = trimToNull(request.getDropoffEndTime());
+        String timezone = trimToNull(request.getScheduleTimezone());
+        ScheduleWindowEvaluator.validateScheduleConfig(pickupStart, pickupEnd, dropoffStart, dropoffEnd, timezone);
+
         way.setCode(request.getCode().trim());
         way.setName(request.getName().trim());
-        way.setDescription(request.getDescription() != null ? request.getDescription().trim() : null);
-        way.setFerryName(request.getFerryName() != null ? request.getFerryName().trim() : null);
-        way.setVehiclePlate(request.getVehiclePlate() != null ? request.getVehiclePlate().trim() : null);
+        way.setDescription(trimToNull(request.getDescription()));
+        way.setFerryName(trimToNull(request.getFerryName()));
+        way.setVehiclePlate(trimToNull(request.getVehiclePlate()));
         way.setDriverId(request.getDriverId());
         if (request.getEstimatedSpeedKmh() != null) {
             way.setEstimatedSpeedKmh(request.getEstimatedSpeedKmh());
@@ -225,9 +232,20 @@ public class WayManagementService {
         if (request.getNotifyBeforeMinutes() != null) {
             way.setNotifyBeforeMinutes(request.getNotifyBeforeMinutes());
         }
+        way.setPickupStartTime(pickupStart);
+        way.setPickupEndTime(pickupEnd);
+        way.setDropoffStartTime(dropoffStart);
+        way.setDropoffEndTime(dropoffEnd);
+        if (timezone != null) {
+            way.setScheduleTimezone(timezone);
+        }
         if (request.getActive() != null) {
             way.setActive(request.getActive());
         }
+    }
+
+    private String trimToNull(String value) {
+        return (value == null || value.isBlank()) ? null : value.trim();
     }
 
     private void applyPointFields(WayPoint point, WayPointRequest request) {
@@ -286,6 +304,13 @@ public class WayManagementService {
                 .driver(way.getDriverId() != null ? contacts.get(way.getDriverId()) : null)
                 .estimatedSpeedKmh(way.getEstimatedSpeedKmh())
                 .notifyBeforeMinutes(way.getNotifyBeforeMinutes())
+                .pickupStartTime(way.getPickupStartTime())
+                .pickupEndTime(way.getPickupEndTime())
+                .dropoffStartTime(way.getDropoffStartTime())
+                .dropoffEndTime(way.getDropoffEndTime())
+                .scheduleTimezone(way.getScheduleTimezone())
+                .locationSharingActiveNow(ScheduleWindowEvaluator.isLocationSharingActive(way, java.time.Instant.now()))
+                .activeWindowType(ScheduleWindowEvaluator.resolveActiveWindow(way, java.time.Instant.now()))
                 .active(way.isActive())
                 .pointCount(pointResponses.size())
                 .totalEmployees(totalEmployees)

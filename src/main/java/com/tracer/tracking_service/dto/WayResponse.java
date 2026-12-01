@@ -20,6 +20,13 @@ public class WayResponse {
     private final UserContactDto driver;
     private final double estimatedSpeedKmh;
     private final int notifyBeforeMinutes;
+    private final String pickupStartTime;
+    private final String pickupEndTime;
+    private final String dropoffStartTime;
+    private final String dropoffEndTime;
+    private final String scheduleTimezone;
+    private final boolean locationSharingActiveNow;
+    private final String activeWindowType;
     private final boolean active;
     private final int pointCount;
     private final int totalEmployees;

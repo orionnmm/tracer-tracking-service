@@ -63,6 +63,21 @@ public class FerryWay {
     @Column(name = "notify_before_minutes", nullable = false)
     private int notifyBeforeMinutes = 5;
 
+    @Column(name = "pickup_start_time", length = 8)
+    private String pickupStartTime;
+
+    @Column(name = "pickup_end_time", length = 8)
+    private String pickupEndTime;
+
+    @Column(name = "dropoff_start_time", length = 8)
+    private String dropoffStartTime;
+
+    @Column(name = "dropoff_end_time", length = 8)
+    private String dropoffEndTime;
+
+    @Column(name = "schedule_timezone", nullable = false, length = 64)
+    private String scheduleTimezone = "Asia/Yangon";
+
     @Column(nullable = false)
     private boolean active = true;
 

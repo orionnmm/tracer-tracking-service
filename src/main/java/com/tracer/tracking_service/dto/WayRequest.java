@@ -3,6 +3,7 @@ package com.tracer.tracking_service.dto;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -41,6 +42,21 @@ public class WayRequest {
     @Min(value = 1, message = "notifyBeforeMinutes must be at least 1")
     @Max(value = 60, message = "notifyBeforeMinutes must not exceed 60")
     private Integer notifyBeforeMinutes;
+
+    @Pattern(regexp = "^([01]\\d|2[0-3]):[0-5]\\d$", message = "pickupStartTime must use HH:mm format")
+    private String pickupStartTime;
+
+    @Pattern(regexp = "^([01]\\d|2[0-3]):[0-5]\\d$", message = "pickupEndTime must use HH:mm format")
+    private String pickupEndTime;
+
+    @Pattern(regexp = "^([01]\\d|2[0-3]):[0-5]\\d$", message = "dropoffStartTime must use HH:mm format")
+    private String dropoffStartTime;
+
+    @Pattern(regexp = "^([01]\\d|2[0-3]):[0-5]\\d$", message = "dropoffEndTime must use HH:mm format")
+    private String dropoffEndTime;
+
+    @Size(max = 64, message = "scheduleTimezone must not exceed 64 characters")
+    private String scheduleTimezone;
 
     private Boolean active;
 }
